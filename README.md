@@ -16,13 +16,15 @@ It is offline-first, does not require API tokens or accounts, and only reads the
 
 ## Installation
 
-From a checkout:
+RepoMap is not published to PyPI yet. Install it from this repository:
 
 ```bash
+git clone https://github.com/Kluster11/repomap.git
+cd repomap
 python -m pip install -e .
 ```
 
-With development tools:
+Install with development tools when you want to run tests, linting, and type checks:
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -58,10 +60,10 @@ repomap todos .
 
 ```bash
 repomap scan PATH [--format terminal|markdown|json|mermaid] [--output FILE]
-repomap tree PATH
-repomap stats PATH
+repomap tree PATH [--output FILE]
+repomap stats PATH [--output FILE]
 repomap graph PATH [--output FILE]
-repomap todos PATH
+repomap todos PATH [--output FILE]
 ```
 
 Common options:
@@ -73,9 +75,40 @@ Common options:
 - `--no-imports`: omit Python import analysis from `scan`
 - `--no-todos`: omit TODO extraction from `scan`
 
+Examples:
+
+```bash
+repomap scan . --format json --output repomap.json
+repomap tree . --max-depth 3
+repomap stats . --output language-stats.csv
+repomap graph . --exclude "examples/**" --output dependency.mmd
+repomap todos . --no-gitignore
+```
+
 ## Example Output
 
 See [examples/REPO_MAP.md](examples/REPO_MAP.md).
+
+Generated Markdown reports include a summary table, language breakdown, a tree, a Mermaid graph, TODO-style comments, and largest files:
+
+````markdown
+## Summary
+
+| Metric | Value |
+|---|---:|
+| Files | 24 |
+| Directories | 8 |
+| Lines | 1,420 |
+| Languages | Python, Markdown, TOML, YAML |
+
+## Python Import Map
+
+```mermaid
+graph TD
+  n1["repomap.cli"] --> n2["repomap.scanner"]
+  n2["repomap.scanner"] --> n3["repomap.import_graph"]
+```
+````
 
 ## Privacy
 
@@ -88,6 +121,8 @@ RepoMap is not a secret scanner and does not guarantee that private keys or cred
 ## Limitations
 
 - Python is the only language with import graph support in v0.1.0.
+- Python import graphs focus on internal modules and omit external packages.
+- `.gitignore` support is based on the root `.gitignore` file.
 - TypeScript path aliases and complex build-system module resolution are not resolved.
 - Mermaid graphs can become dense on large repositories.
 
